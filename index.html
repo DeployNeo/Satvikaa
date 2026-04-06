@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Satvika</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap');
+
+  :root {
+    --black: #060608;
+    --soft-white: #e8e4df;
+    --muted: #8a8480;
+    --pink: #c9a0a0;
+    --blue: #8ab0c4;
+    --glow-pink: rgba(201, 160, 160, 0.15);
+    --glow-blue: rgba(138, 176, 196, 0.12);
+  }
+
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--soft-white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* AMBIENT FLOATING LIGHTS */
+  .ambient {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 20s ease-in-out infinite;
+  }
+
+  .ambient-1 {
+    width: 500px;
+    height: 500px;
+    background: var(--glow-pink);
+    top: -100px;
+    right: -100px;
+    animation-duration: 25s;
+  }
+
+  .ambient-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--glow-blue);
+    bottom: 20%;
+    left: -80px;
+    animation-duration: 30s;
+    animation-delay: -10s;
+  }
+
+  .ambient-3 {
+    width: 300px;
+    height: 300px;
+    background: var(--glow-pink);
+    top: 50%;
+    right: 10%;
+    animation-duration: 22s;
+    animation-delay: -5s;
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -40px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* LAYOUT */
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem 2rem;
+    position: relative;
+  }
+
+  .inner {
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-pre {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(4rem, 12vw, 8rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--soft-white);
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.9s forwards;
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-name::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--pink), transparent);
+    animation: lineExpand 1s ease 2s forwards;
+  }
+
+  @keyframes lineExpand {
+    to { width: 70%; }
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: var(--muted);
+    margin-top: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.5s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeIn 1s ease 3s forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .scroll-hint span {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--muted), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* TYPEWRITER */
+  .typewriter-wrap {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--soft-white);
+    min-height: 2.5em;
+  }
+
+  .typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--pink);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* GLASS CARDS */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    border-radius: 20px;
+    padding: 2.5rem;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.4s ease, background 0.4s ease;
+    margin-bottom: 1.5rem;
+  }
+
+  .glass-card:hover {
+    background: rgba(255, 255, 255, 0.042);
+    border-color: rgba(201, 160, 160, 0.18);
+  }
+
+  /* TEXT STYLES */
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,160,160,0.3), transparent);
+    max-width: 80px;
+  }
+
+  .display-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 300;
+    line-height: 1.35;
+    color: var(--soft-white);
+    margin-bottom: 1.8rem;
+  }
+
+  .display-text em {
+    font-style: italic;
+    color: var(--pink);
+  }
+
+  .body-text {
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    line-height: 1.85;
+    color: rgba(232, 228, 223, 0.7);
+    margin-bottom: 1.4rem;
+  }
+
+  .body-text strong {
+    color: var(--soft-white);
+    font-weight: 400;
+  }
+
+  .tamil {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--blue);
+    line-height: 1.8;
+    margin: 1.5rem 0;
+    padding-left: 1.2rem;
+    border-left: 1px solid rgba(138, 176, 196, 0.3);
+  }
+
+  .pull-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    font-style: italic;
+    color: rgba(232, 228, 223, 0.55);
+    text-align: center;
+    line-height: 1.5;
+    padding: 2rem 0;
+    position: relative;
+  }
+
+  .pull-quote::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--pink);
+    margin: 0 auto 1.5rem;
+    opacity: 0.5;
+  }
+
+  /* DIVIDER */
+  .soft-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--muted), transparent);
+    margin: 3rem auto;
+  }
+
+  /* PRAYER SECTION */
+  #prayer {
+    background: linear-gradient(180deg, transparent 0%, rgba(138, 176, 196, 0.03) 50%, transparent 100%);
+  }
+
+  .prayer-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: rgba(232, 228, 223, 0.75);
+    line-height: 2.2;
+    font-style: italic;
+    text-align: center;
+    padding: 0.2rem 0;
+  }
+
+  .prayer-line.highlight {
+    color: var(--soft-white);
+    font-size: clamp(1.2rem, 2.8vw, 1.6rem);
+  }
+
+  /* APOLOGY SECTION */
+  #apology {
+    background: linear-gradient(180deg, transparent 0%, rgba(201, 160, 160, 0.03) 50%, transparent 100%);
+  }
+
+  /* HIDDEN MESSAGE */
+  .secret-wrap {
+    text-align: center;
+    margin-top: 4rem;
+    padding: 2rem 0;
+  }
+
+  .secret-btn {
+    background: none;
+    border: 1px solid rgba(201, 160, 160, 0.3);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 0.8rem 1.8rem;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .secret-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, var(--glow-pink), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .secret-btn:hover {
+    border-color: rgba(201, 160, 160, 0.6);
+    color: var(--pink);
+  }
+
+  .secret-btn:hover::before {
+    opacity: 1;
+  }
+
+  .secret-msg {
+    margin-top: 2rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+    pointer-events: none;
+  }
+
+  .secret-msg.revealed {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .secret-msg p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: var(--pink);
+    line-height: 1.8;
+  }
+
+  /* ENDING */
+  #ending {
+    text-align: center;
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ending-main {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--soft-white);
+    margin-bottom: 2rem;
+  }
+
+  .ending-small {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .ending-tamil {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--blue);
+    margin: 2rem 0;
+    opacity: 0.8;
+  }
+
+  .ending-signature {
+    margin-top: 4rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(138, 176, 196, 0.35);
+  }
+
+  /* SOFT GLOW DOT */
+  .glow-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 12px var(--pink), 0 0 24px rgba(201, 160, 160, 0.3);
+    animation: dotPulse 3s ease-in-out infinite;
+    margin: 0 auto 2rem;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.4); opacity: 1; }
+  }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+  .reveal-delay-4 { transition-delay: 0.6s; }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* FLOATING PARTICLES */
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatParticle linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatParticle {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-20px) scale(1); opacity: 0; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    section {
+      padding: 5rem 1.4rem;
+    }
+
+    .glass-card {
+      padding: 1.8rem 1.4rem;
+    }
+  }
+
+  /* CUSTOM SCROLLBAR */
+  ::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--black);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(201, 160, 160, 0.3);
+    border-radius: 10px;
+  }
+
+  /* BOUQUET */
+  .bouquet-wrap {
+    text-align: center;
+    padding: 2rem 0 1rem;
+  }
+
+  .bouquet-svg {
+    width: 220px;
+    height: auto;
+    filter: drop-shadow(0 0 18px rgba(201,160,160,0.18)) drop-shadow(0 0 40px rgba(138,176,196,0.1));
+    animation: bouquetFloat 6s ease-in-out infinite;
+    display: block;
+    margin: 0 auto;
+  }
+
+  @keyframes bouquetFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .bouquet-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--pink);
+    margin-top: 1.2rem;
+    opacity: 0.75;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient lights -->
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+<div class="ambient ambient-3"></div>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="inner" style="text-align:center;">
+      <p class="hero-pre">This is something small, but made just for you</p>
+      <h1 class="hero-name">Satvika</h1>
+      <p class="hero-sub">ஒரு சின்ன உணர்வு, உனக்காக மட்டுமே</p>
+    </div>
+    <div class="scroll-hint">
+      <span>read on</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- WHO SHE IS -->
+  <section id="reflection">
+    <div class="inner">
+      <p class="section-label reveal">About you</p>
+
+      <div class="typewriter-wrap reveal reveal-delay-1">
+        <span id="typewriter-text"></span><span class="typewriter-cursor"></span>
+      </div>
+
+      <div class="soft-divider"></div>
+
+      <div class="glass-card reveal reveal-delay-2">
+        <p class="body-text">
+          You carry things quietly. Not because you have to, but because somewhere along the way you decided that your weight is yours alone to bear. And that is both your strength and the thing that makes me worry about you most.
+        </p>
+        <p class="body-text">
+          You are strong. Not loud about it. Not showing it off. Just quietly, steadily strong. The kind of strength that wakes up and keeps going even when no one notices.
+        </p>
+        <div class="tamil">
+          நீ எவ்வளவு சோர்ந்தாலும், மீண்டும் எழுகிறாய். அது உன் சக்தி.
+        </div>
+        <p class="body-text">
+          You overthink. I know you do. You replay conversations, question yourself, wonder if you said the right thing, did the right thing. But here is what I want you to know: <strong>the fact that you care enough to think about it that much already makes you better than most.</strong>
+        </p>
+      </div>
+
+      <div class="bouquet-wrap reveal reveal-delay-3">
+        <canvas id="bouquetCanvas" width="280" height="360" style="display:block;margin:0 auto;"></canvas>
+        <p class="bouquet-note">உனக்காக, இந்த சின்ன பூக்கள்</p>
+      </div>
+
+      <div class="pull-quote reveal">
+        You do not ask for much. You just keep going. And that, quietly, is everything.
+      </div>
+    </div>
+  </section>
+
+  <!-- PRAYER -->
+  <section id="prayer">
+    <div class="inner">
+      <p class="section-label reveal">A quiet prayer</p>
+
+      <div class="display-text reveal reveal-delay-1">
+        I do not know how to pray perfectly. But I know what I want for you.
+      </div>
+
+      <div class="glass-card reveal reveal-delay-2" style="text-align:center; padding: 3rem 2rem;">
+        <p class="prayer-line">God, keep you safe.</p>
+        <p class="prayer-line">Not just physically. Keep you safe inside too.</p>
+        <p class="prayer-line highlight">Give you a mind that is not constantly at war with itself.</p>
+        <p class="prayer-line">Give you the kind of peace that settles in the chest.</p>
+        <p class="prayer-line">The quiet kind. The kind you have been waiting for.</p>
+
+        <div class="soft-divider" style="margin: 2rem auto;"></div>
+
+        <p class="prayer-line">On your hardest days, let something small remind you</p>
+        <p class="prayer-line highlight">that you are still being looked after.</p>
+        <p class="prayer-line">Let you sleep well. Let you laugh without something heavy following right behind.</p>
+        <p class="prayer-line">Let you feel loved, not just told you are.</p>
+      </div>
+
+      <div class="tamil reveal reveal-delay-3" style="text-align:center; border-left: none; border-top: 1px solid rgba(138,176,196,0.2); padding-top: 1.5rem;">
+        கடவுளே, உனக்கு நிம்மதி கொடு. அதுவே போதும்.
+      </div>
+    </div>
+  </section>
+
+  <!-- APOLOGY -->
+  <section id="apology">
+    <div class="inner">
+      <p class="section-label reveal">Something I owe you</p>
+
+      <div class="glass-card reveal reveal-delay-1">
+        <p class="body-text">
+          If I have ever hurt you, I am sorry for that. I know that sometimes I mess up, and I guess somewhere along the way I have changed the way you think of me. I am sorry for that too.
+        </p>
+        <div class="tamil">
+          நான் உன்னை காயப்படுத்தினேன். உண்மையாக மன்னிப்பு கேட்கிறேன்.
+        </div>
+        <p class="body-text">
+          <strong>I am sorry.</strong> Not as a word. As something I actually mean. You deserved better from me, and I know that.
+        </p>
+      </div>
+
+      <!-- HIDDEN MESSAGE -->
+      <div class="secret-wrap reveal">
+        <button class="secret-btn" onclick="revealSecret()" id="secret-btn">
+          tap this, just once
+        </button>
+        <div class="secret-msg" id="secret-msg">
+          <p>If you are reading this and you feel even one small thing in your chest that is not heaviness, if you feel even a little bit seen, then this was worth making. You matter more than you let yourself believe. Always.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ENDING -->
+  <section id="ending">
+    <div class="inner" style="text-align:center;">
+      <div class="glow-dot reveal"></div>
+
+      <p class="ending-main reveal reveal-delay-1">
+        No matter how your day feels, you are still doing better than you think.
+      </p>
+
+      <p class="ending-tamil reveal reveal-delay-2">
+        உன் நாள் எப்படி இருந்தாலும், நீ நினைப்பதை விட நல்லாவே இருக்கிறாய்.
+      </p>
+
+      <div class="soft-divider reveal reveal-delay-3"></div>
+
+      <p class="ending-small reveal reveal-delay-3">
+        And I will be here.
+      </p>
+
+      <p class="ending-tamil reveal reveal-delay-4" style="margin-top: 1rem; font-size: clamp(0.85rem, 2vw, 1rem);">
+        நான் இங்கே இருக்கிறேன்.
+      </p>
+
+      <p class="ending-signature reveal reveal-delay-4">
+        Made quietly, for Satvika
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // PARTICLES
+  function createParticle() {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    const size = Math.random() * 3 + 1;
+    const isPink = Math.random() > 0.5;
+    p.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${Math.random() * 100}vw;
+      background: ${isPink ? 'rgba(201,160,160,0.6)' : 'rgba(138,176,196,0.5)'};
+      animation-duration: ${Math.random() * 15 + 10}s;
+      animation-delay: ${Math.random() * 10}s;
+      box-shadow: 0 0 ${size * 3}px ${isPink ? 'rgba(201,160,160,0.4)' : 'rgba(138,176,196,0.3)'};
+    `;
+    document.body.appendChild(p);
+  }
+
+  for (let i = 0; i < 18; i++) createParticle();
+
+  // INTERSECTION OBSERVER
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // TYPEWRITER
+  const lines = [
+    "You handle things quietly, even when they're heavy.",
+    "You keep going, even when you're exhausted.",
+    "You care more than you ever say out loud."
+  ];
+
+  let lineIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+  let isPaused = false;
+  const target = document.getElementById('typewriter-text');
+
+  function type() {
+    if (!target) return;
+    const current = lines[lineIndex];
+
+    if (isPaused) {
+      isPaused = false;
+      setTimeout(type, 1800);
+      return;
+    }
+
+    if (!isDeleting) {
+      target.textContent = current.slice(0, ++charIndex);
+      if (charIndex === current.length) {
+        isDeleting = true;
+        isPaused = true;
+        setTimeout(type, 50);
+        return;
+      }
+      setTimeout(type, 50);
+    } else {
+      target.textContent = current.slice(0, --charIndex);
+      if (charIndex === 0) {
+        isDeleting = false;
+        lineIndex = (lineIndex + 1) % lines.length;
+      }
+      setTimeout(type, 28);
+    }
+  }
+
+  setTimeout(type, 2500);
+
+  // HIDDEN SECRET
+  let revealed = false;
+  function revealSecret() {
+    if (revealed) return;
+    revealed = true;
+    const btn = document.getElementById('secret-btn');
+    const msg = document.getElementById('secret-msg');
+    btn.style.opacity = '0';
+    btn.style.pointerEvents = 'none';
+    setTimeout(() => {
+      btn.style.display = 'none';
+      msg.classList.add('revealed');
+    }, 400);
+  }
+
+  // SMOOTH MOUSE PARALLAX on ambient lights
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 30;
+    const y = (e.clientY / window.innerHeight - 0.5) * 30;
+    document.querySelector('.ambient-1').style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+    document.querySelector('.ambient-3').style.transform = `translate(${x * -0.3}px, ${y * -0.3}px)`;
+  });
+
+  // BOUQUET CANVAS
+  function drawBouquet() {
+    const canvas = document.getElementById('bouquetCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Helper: draw one petal
+    function petal(cx, cy, rx, ry, angle, color, alpha) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Helper: draw a full flower
+    function flower(cx, cy, petalCount, outerRx, outerRy, innerRx, innerRy, color1, color2, centerCol, centerR) {
+      for (let i = 0; i < petalCount; i++) {
+        const angle = (i / petalCount) * Math.PI * 2;
+        petal(cx + Math.cos(angle) * (outerRx * 0.55), cy + Math.sin(angle) * (outerRy * 0.55), outerRx, outerRy, angle, i % 2 === 0 ? color1 : color2, 0.82);
+      }
+      // inner petals
+      for (let i = 0; i < petalCount; i++) {
+        const angle = (i / petalCount) * Math.PI * 2 + (Math.PI / petalCount);
+        petal(cx + Math.cos(angle) * (innerRx * 0.4), cy + Math.sin(angle) * (innerRy * 0.4), innerRx, innerRy, angle, color1, 0.75);
+      }
+      // center
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, centerR, 0, Math.PI * 2);
+      ctx.fillStyle = centerCol;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Helper: draw stem
+    function stem(x1, y1, x2, y2, cp1x, cp1y) {
+      ctx.save();
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = '#6b8c6b';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(cp1x, cp1y, x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Helper: leaf
+    function leaf(cx, cy, angle, size, alpha) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.4, size, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#5a7a5a';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ---- STEMS ----
+    stem(140, H - 10, 140, 240, 130, 300);
+    stem(140, H - 10, 160, 120, 148, 200);
+    stem(140, H - 10, 105, 155, 118, 250);
+    stem(140, H - 10, 175, 125, 158, 210);
+    stem(140, H - 10, 72, 170, 95, 270);
+    stem(140, H - 10, 210, 170, 182, 265);
+
+    // ---- LEAVES ----
+    leaf(125, 280, -0.5, 14, 0.65);
+    leaf(155, 270, 0.6, 12, 0.6);
+    leaf(108, 310, -0.8, 11, 0.55);
+    leaf(168, 295, 0.9, 10, 0.5);
+
+    // ---- RIBBON ----
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.beginPath();
+    ctx.moveTo(115, H - 18);
+    ctx.bezierCurveTo(128, H - 30, 152, H - 30, 165, H - 18);
+    ctx.bezierCurveTo(152, H - 6, 128, H - 6, 115, H - 18);
+    ctx.fillStyle = '#c9a0a0';
+    ctx.fill();
+    ctx.restore();
+
+    // ---- FLOWERS ----
+    // Far left small pink (5 petals)
+    flower(72, 175, 5, 14, 9, 10, 6, '#c9a0a0', '#d4b0b0', '#f0dede', 5);
+    // Far right small lavender (5 petals)
+    flower(210, 178, 5, 14, 9, 10, 6, '#b8a8c8', '#c8b8d8', '#e4d8f0', 5);
+    // Left medium lavender (6 petals)
+    flower(105, 128, 6, 18, 11, 13, 7, '#b8a8c8', '#c8b8d8', '#e0d4ec', 6);
+    // Right medium blue (6 petals)
+    flower(178, 132, 6, 18, 11, 13, 7, '#8ab0c4', '#9dc0d4', '#d0e4ec', 6);
+    // Center large pink rose (8 petals)
+    flower(140, 115, 8, 22, 14, 16, 9, '#c9a0a0', '#d4b0b0', '#ecdcdc', 8);
+
+    // tiny buds top
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath(); ctx.ellipse(125, 85, 5, 8, -0.3, 0, Math.PI*2); ctx.fillStyle='#c9a0a0'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(158, 80, 5, 8, 0.3, 0, Math.PI*2); ctx.fillStyle='#8ab0c4'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(90, 155, 4, 7, -0.5, 0, Math.PI*2); ctx.fillStyle='#b8a8c8'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(194, 158, 4, 7, 0.5, 0, Math.PI*2); ctx.fillStyle='#c9a0a0'; ctx.fill();
+    ctx.restore();
+  }
+
+  drawBouquet();
+
+  // floating animation via requestAnimationFrame
+  let bouquetOffset = 0;
+  let bouquetDir = 1;
+  function animateBouquet() {
+    const canvas = document.getElementById('bouquetCanvas');
+    if (!canvas) return;
+    bouquetOffset += 0.012 * bouquetDir;
+    if (Math.abs(bouquetOffset) > 1) bouquetDir *= -1;
+    canvas.style.transform = `translateY(${bouquetOffset * 8}px)`;
+    requestAnimationFrame(animateBouquet);
+  }
+  animateBouquet();
+
+</script>
+
+</body>
+</html>
